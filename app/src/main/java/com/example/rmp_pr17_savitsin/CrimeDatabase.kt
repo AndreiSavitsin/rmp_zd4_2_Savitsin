@@ -6,7 +6,7 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Crime::class], version = 4)
+@Database(entities = [Crime::class], version = 5)
 @TypeConverters(CrimeTypeConverters::class)
 abstract class CrimeDatabase : RoomDatabase() {
     abstract fun crimeDao(): CrimeDao
@@ -27,5 +27,11 @@ val migration_2_3 = object : Migration(2, 3) {
 val migration_3_4 = object : Migration(3, 4) {
     override fun migrate(database: SupportSQLiteDatabase) {
         database.execSQL("ALTER TABLE Crime ADD COLUMN type TEXT NOT NULL DEFAULT 'Уголовное'")
+    }
+}
+
+val migration_4_5 = object : Migration(4, 5) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("ALTER TABLE Crime ADD COLUMN sender TEXT NOT NULL DEFAULT ''")
     }
 }

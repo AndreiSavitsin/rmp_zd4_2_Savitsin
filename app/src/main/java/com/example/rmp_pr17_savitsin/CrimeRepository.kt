@@ -11,11 +11,10 @@ class CrimeRepository private constructor(context: Context) {
         CrimeDatabase::class.java,
         DATABASE_NAME
     )
-        .addMigrations(migration_1_2, migration_2_3, migration_3_4)
+        .addMigrations(migration_1_2, migration_2_3, migration_3_4, migration_4_5)
         .build()
 
     private val crimeDao = database.crimeDao()
-
 
     fun getCrimes(): List<Crime> = crimeDao.getCrimes()
     fun getCrime(id: String): Crime? = crimeDao.getCrime(id)

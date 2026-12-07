@@ -26,6 +26,7 @@ class CrimeFragment : Fragment() {
 
     private lateinit var crime: Crime
     private lateinit var titleField: EditText
+    private lateinit var senderField: EditText
     private lateinit var dateButton: Button
     private lateinit var reportButton: Button
     private lateinit var suspectButton: Button
@@ -41,6 +42,7 @@ class CrimeFragment : Fragment() {
         val view = inflater.inflate(R.layout.fragment_crime, container, false)
 
         titleField = view.findViewById(R.id.crime_title)
+        senderField = view.findViewById(R.id.crime_sender)
         dateButton = view.findViewById(R.id.crime_date)
         reportButton = view.findViewById(R.id.send_crime_report)
         suspectButton = view.findViewById(R.id.choose_suspect)
@@ -62,6 +64,7 @@ class CrimeFragment : Fragment() {
             crime = CrimeRepository.get().getCrime(crimeId) ?: Crime()
             requireActivity().runOnUiThread {
                 titleField.setText(crime.title)
+                senderField.setText(crime.sender)
                 solvedCheckBox.isChecked = crime.isSolved
                 dateButton.text = DateFormat.format(DATE_FORMAT, crime.date).toString()
 
@@ -82,9 +85,17 @@ class CrimeFragment : Fragment() {
 
     private fun saveCrime() {
         crime.type = typeSpinner.selectedItem.toString()
+        crime.title = titleField.text.toString()
+        crime.sender = senderField.text.toString()
+        crime.isSolved = solvedCheckBox.isChecked
         thread {
             CrimeRepository.get().updateCrime(crime)
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        saveCrime()
     }
 
     override fun onStart() {
@@ -104,6 +115,15 @@ class CrimeFragment : Fragment() {
             override fun afterTextChanged(s: Editable?) {}
         }
         titleField.addTextChangedListener(titleWatcher)
+
+        val senderWatcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                crime.sender = s.toString()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        }
+        senderField.addTextChangedListener(senderWatcher)
 
         solvedCheckBox.setOnCheckedChangeListener { _, isChecked ->
             crime.isSolved = isChecked
@@ -246,7 +266,8 @@ class CrimeFragment : Fragment() {
         val solvedString = if (crime.isSolved) getString(R.string.solved) else getString(R.string.notSolved)
         val dateString = DateFormat.format(DATE_FORMAT, crime.date).toString()
         val suspect = if (crime.suspect.isBlank()) getString(R.string.noSuspect) else getString(R.string.suspect, crime.suspect)
-        return getString(R.string.discovery, crime.title, dateString, solvedString, suspect)
+        val senderString = if (crime.sender.isBlank()) "не указан" else crime.sender
+        return "Преступление: ${crime.title}\nДата: $dateString\nСтатус: $solvedString\nОтправитель: $senderString\nПодозреваемый: $suspect"
     }
 
     private fun dialSuspect(contactId: String) {

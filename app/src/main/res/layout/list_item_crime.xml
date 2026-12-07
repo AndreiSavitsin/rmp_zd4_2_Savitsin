@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="@color/white"/>
+            android:textColor="@color/black"/>
 
         <TextView
             android:id="@+id/crime_date"
@@ -29,6 +29,13 @@
 
         <TextView
             android:id="@+id/crime_type"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:textColor="@color/hint"/>
+
+        <TextView
+            android:id="@+id/crime_sender"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="12sp"

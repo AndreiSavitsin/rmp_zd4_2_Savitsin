@@ -35,6 +35,7 @@ class CrimeAdapter (
         private val titleTextView: TextView = itemView.findViewById(R.id.crime_title)
         private val dateTextView: TextView = itemView.findViewById(R.id.crime_date)
         private val typeTextView: TextView = itemView.findViewById(R.id.crime_type)
+        private val senderTextView: TextView = itemView.findViewById(R.id.crime_sender)
         private val solvedImageView: ImageView = itemView.findViewById(R.id.crime_solved_icon)
 
         fun bind(crime: Crime) {
@@ -42,6 +43,14 @@ class CrimeAdapter (
             val dateString = DateFormat.format("EEE MMM dd HH:mm:ss z yyyy", crime.date).toString()
             dateTextView.text = dateString
             typeTextView.text = crime.type
+
+            if (crime.sender.isBlank()) {
+                senderTextView.visibility = View.GONE
+            } else {
+                senderTextView.visibility = View.VISIBLE
+                senderTextView.text = "Отправитель: ${crime.sender}"
+            }
+
             solvedImageView.visibility = if (crime.isSolved) View.VISIBLE else View.INVISIBLE
 
             itemView.setOnClickListener {

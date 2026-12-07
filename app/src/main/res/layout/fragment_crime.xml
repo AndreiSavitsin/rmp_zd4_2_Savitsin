@@ -22,19 +22,13 @@
         style="?android:listSeparatorTextViewStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/crime_details_label" />
+        android:text="ОТПРАВИТЕЛЬ" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/crime_date"
+    <EditText
+        android:id="@+id/crime_sender"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        tools:text="Wed Nov 14 11:56 EST" />
-
-    <CheckBox
-        android:id="@+id/status"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/crime_solved_label" />
+        android:hint="Введите отправителя" />
 
     <TextView
         style="?android:listSeparatorTextViewStyle"
@@ -48,17 +42,35 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"/>
 
+    <TextView
+        style="?android:listSeparatorTextViewStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/crime_details_label" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/crime_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Wed Nov 14 11:56 EST" />
+
+    <CheckBox
+        android:id="@+id/status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/crime_solved_label" />
+
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/choose_suspect"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        tools:text="@string/crime_suspect_text" />
+        android:text="@string/crime_suspect_text" />
 
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/send_crime_report"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        tools:text="@string/crime_report_text" />
+        android:text="@string/crime_report_text" />
 
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/call_suspect_btn"
