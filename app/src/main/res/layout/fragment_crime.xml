@@ -36,6 +36,18 @@
         android:layout_height="wrap_content"
         android:text="@string/crime_solved_label" />
 
+    <TextView
+        style="?android:listSeparatorTextViewStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Тип преступления" />
+
+    <Spinner
+        android:id="@+id/type_spinner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"/>
+
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/choose_suspect"
         android:layout_width="match_parent"
@@ -55,5 +67,13 @@
         android:layout_marginTop="20dp"
         android:text="@string/callSuspect"
         android:textAllCaps="true" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_back"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Назад к списку"
+        android:textAllCaps="false"/>
 
 </LinearLayout>

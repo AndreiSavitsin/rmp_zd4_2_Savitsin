@@ -12,10 +12,8 @@ class MainActivity : AppCompatActivity() {
 
         if (currentFragment == null)
         {
-            val fragment = CrimeFragment()
-            supportFragmentManager
-                .beginTransaction()
-                .add(R.id.fragment_container, fragment)
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, InfoFragment())
                 .commit()
         }
 

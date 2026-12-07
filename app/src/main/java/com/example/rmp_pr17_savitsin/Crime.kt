@@ -12,5 +12,6 @@ data class Crime(
     var date: Date = Date(),
     var isSolved: Boolean = false,
     var suspect: String = "",
-    var suspectPhoneId: String = ""
+    var suspectPhoneId: String = "",
+    var type: String = "Уголовное"
 )

@@ -12,10 +12,7 @@ import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.CheckBox
-import android.widget.EditText
-import android.widget.Toast
+import android.widget.*
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import kotlin.concurrent.thread
@@ -34,14 +31,7 @@ class CrimeFragment : Fragment() {
     private lateinit var suspectButton: Button
     private lateinit var callSuspectButton: Button
     private lateinit var solvedCheckBox: CheckBox
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        crime = Crime()
-        thread {
-            CrimeRepository.get().addCrime(crime)
-        }
-    }
+    private lateinit var typeSpinner: Spinner
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -56,14 +46,45 @@ class CrimeFragment : Fragment() {
         suspectButton = view.findViewById(R.id.choose_suspect)
         callSuspectButton = view.findViewById(R.id.call_suspect_btn)
         solvedCheckBox = view.findViewById(R.id.status)
+        typeSpinner = view.findViewById(R.id.type_spinner)
 
-        dateButton.apply {
-            text = crime.date.toString()
-            isEnabled = false
+        val adapter = ArrayAdapter.createFromResource(
+            requireContext(),
+            R.array.crime_types,
+            android.R.layout.simple_spinner_item
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        typeSpinner.adapter = adapter
+
+        val crimeId = arguments?.getString(ARG_CRIME_ID) ?: ""
+
+        thread {
+            crime = CrimeRepository.get().getCrime(crimeId) ?: Crime()
+            requireActivity().runOnUiThread {
+                titleField.setText(crime.title)
+                solvedCheckBox.isChecked = crime.isSolved
+                dateButton.text = DateFormat.format(DATE_FORMAT, crime.date).toString()
+
+                val typePosition = if (crime.type == "Административное") 1 else 0
+                typeSpinner.setSelection(typePosition)
+
+                updateUI()
+            }
         }
-        reportButton.text = getString(R.string.crime_report_text)
-        updateUI()
+
+        view.findViewById<Button>(R.id.btn_back).setOnClickListener {
+            saveCrime()
+            requireActivity().supportFragmentManager.popBackStack()
+        }
+
         return view
+    }
+
+    private fun saveCrime() {
+        crime.type = typeSpinner.selectedItem.toString()
+        thread {
+            CrimeRepository.get().updateCrime(crime)
+        }
     }
 
     override fun onStart() {
@@ -87,6 +108,13 @@ class CrimeFragment : Fragment() {
         solvedCheckBox.setOnCheckedChangeListener { _, isChecked ->
             crime.isSolved = isChecked
             checkButton()
+        }
+
+        typeSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                crime.type = parent?.getItemAtPosition(position).toString()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
         checkButton()
@@ -127,20 +155,13 @@ class CrimeFragment : Fragment() {
             ) {
                 openContactPicker()
             } else {
-                requestPermissions(
-                    arrayOf(permission),
-                    REQUEST_CONTACTS_PERMISSION_PICK
-                )
+                requestPermissions(arrayOf(permission), REQUEST_CONTACTS_PERMISSION_PICK)
             }
         }
 
         callSuspectButton.setOnClickListener {
             if (crime.suspectPhoneId.isBlank()) {
-                Toast.makeText(
-                    context,
-                    getString(R.string.crime_call_no_number),
-                    Toast.LENGTH_SHORT
-                ).show()
+                Toast.makeText(context, getString(R.string.crime_call_no_number), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -151,57 +172,30 @@ class CrimeFragment : Fragment() {
             ) {
                 dialSuspect(crime.suspectPhoneId)
             } else {
-                requestPermissions(
-                    arrayOf(permission),
-                    REQUEST_CONTACTS_PERMISSION_CALL
-                )
+                requestPermissions(arrayOf(permission), REQUEST_CONTACTS_PERMISSION_CALL)
             }
         }
     }
 
     private fun openContactPicker() {
-        val pickContactIntent = Intent(
-            Intent.ACTION_PICK,
-            ContactsContract.Contacts.CONTENT_URI
-        )
+        val pickContactIntent = Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI)
         val pm = requireActivity().packageManager
-        val resolved = pm.resolveActivity(
-            pickContactIntent,
-            PackageManager.MATCH_DEFAULT_ONLY
-        )
+        val resolved = pm.resolveActivity(pickContactIntent, PackageManager.MATCH_DEFAULT_ONLY)
         if (resolved == null) {
-            Toast.makeText(
-                context,
-                "На устройстве нет приложения «Контакты»",
-                Toast.LENGTH_SHORT
-            ).show()
+            Toast.makeText(context, "На устройстве нет приложения «Контакты»", Toast.LENGTH_SHORT).show()
             return
         }
         startActivityForResult(pickContactIntent, REQUEST_CONTACT)
     }
 
-    override fun onActivityResult(
-        requestCode: Int,
-        resultCode: Int,
-        data: Intent?
-    ) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-
         if (resultCode != Activity.RESULT_OK) return
         if (requestCode != REQUEST_CONTACT || data == null) return
 
         val contactUri = data.data ?: return
-
-        val queryFields = arrayOf(
-            ContactsContract.Contacts.DISPLAY_NAME,
-            ContactsContract.Contacts._ID
-        )
-
-        val cursor = requireActivity().contentResolver.query(
-            contactUri,
-            queryFields,
-            null, null, null
-        )
+        val queryFields = arrayOf(ContactsContract.Contacts.DISPLAY_NAME, ContactsContract.Contacts._ID)
+        val cursor = requireActivity().contentResolver.query(contactUri, queryFields, null, null, null)
 
         cursor?.use {
             if (it.count == 0) return
@@ -212,7 +206,6 @@ class CrimeFragment : Fragment() {
             thread {
                 CrimeRepository.get().updateCrime(crime)
             }
-
             updateUI()
         }
     }
@@ -225,26 +218,16 @@ class CrimeFragment : Fragment() {
         }
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-
-        val granted = grantResults.isNotEmpty() &&
-                grantResults[0] == PackageManager.PERMISSION_GRANTED
+        val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
 
         when (requestCode) {
             REQUEST_CONTACTS_PERMISSION_PICK -> {
                 if (granted) {
                     openContactPicker()
                 } else {
-                    Toast.makeText(
-                        context,
-                        "Без разрешения на контакты выбрать подозреваемого нельзя",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(context, "Без разрешения на контакты выбрать подозреваемого нельзя", Toast.LENGTH_SHORT).show()
                 }
             }
             REQUEST_CONTACTS_PERMISSION_CALL -> {
@@ -253,73 +236,50 @@ class CrimeFragment : Fragment() {
                         dialSuspect(crime.suspectPhoneId)
                     }
                 } else {
-                    Toast.makeText(
-                        context,
-                        getString(R.string.crime_call_no_permission),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(context, getString(R.string.crime_call_no_permission), Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
 
     private fun getCrimeReport(): String {
-        val solvedString = if (crime.isSolved) {
-            getString(R.string.solved)
-        } else {
-            getString(R.string.notSolved)
-        }
-
-        val dateString =
-            DateFormat.format(DATE_FORMAT, crime.date).toString()
-
-        val suspect = if (crime.suspect.isBlank()) {
-            getString(R.string.noSuspect)
-        } else {
-            getString(R.string.suspect, crime.suspect)
-        }
-
-        return getString(
-            R.string.discovery,
-            crime.title,
-            dateString,
-            solvedString,
-            suspect
-        )
+        val solvedString = if (crime.isSolved) getString(R.string.solved) else getString(R.string.notSolved)
+        val dateString = DateFormat.format(DATE_FORMAT, crime.date).toString()
+        val suspect = if (crime.suspect.isBlank()) getString(R.string.noSuspect) else getString(R.string.suspect, crime.suspect)
+        return getString(R.string.discovery, crime.title, dateString, solvedString, suspect)
     }
 
     private fun dialSuspect(contactId: String) {
-        val phoneQueryFields = arrayOf(
-            ContactsContract.CommonDataKinds.Phone.NUMBER
-        )
-
-        val whereClause =
-            "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?"
+        val phoneQueryFields = arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER)
+        val whereClause = "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?"
         val whereArgs = arrayOf(contactId)
 
         val phoneCursor = requireActivity().contentResolver.query(
             ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-            phoneQueryFields,
-            whereClause,
-            whereArgs,
-            null
+            phoneQueryFields, whereClause, whereArgs, null
         )
 
         phoneCursor?.use {
             if (it.count == 0) {
-                Toast.makeText(
-                    context,
-                    getString(R.string.crime_call_no_number),
-                    Toast.LENGTH_SHORT
-                ).show()
+                Toast.makeText(context, getString(R.string.crime_call_no_number), Toast.LENGTH_SHORT).show()
                 return
             }
-
             it.moveToFirst()
             val phoneNumber = it.getString(0)
             val phoneUri = Uri.parse("tel:$phoneNumber")
             val dialIntent = Intent(Intent.ACTION_DIAL, phoneUri)
             startActivity(dialIntent)
+        }
+    }
+
+    companion object {
+        private const val ARG_CRIME_ID = "crime_id"
+
+        fun newInstance(crimeId: String): CrimeFragment {
+            val fragment = CrimeFragment()
+            val args = Bundle().apply { putString(ARG_CRIME_ID, crimeId) }
+            fragment.arguments = args
+            return fragment
         }
     }
 }
